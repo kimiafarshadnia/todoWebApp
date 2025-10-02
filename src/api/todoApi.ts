@@ -22,8 +22,8 @@ export const updateTodo = async (
   id: string,
   payload: Partial<Todo>
 ): Promise<Todo> => {
-  const response = await axios.put<{ data: Todo }>(`/todos/${id}`, payload);
-  return response.data.data;
+  const { data } = await axios.put<Todo>(`/todos/${id}`, payload);
+  return data;
 };
 
 export const deleteTodo = async (id: string): Promise<{ message: string }> => {

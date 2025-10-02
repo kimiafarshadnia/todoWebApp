@@ -36,7 +36,6 @@ export default function EditTodoForm({
   toggle,
   onToggle,
   todo,
-  onUpdated,
 }: Props) {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -65,13 +64,16 @@ export default function EditTodoForm({
     formState: { errors },
   } = form;
 
-  const onSubmit = (data: Todo) => {
+  const onSubmit = async (data: Todo) => {
     const payload: Partial<Todo> = { ...data };
-    dispatch(updateTodo({ id: todo._id, payload })).then(() => {
-      onUpdated();
-    });
-    reset();
-    onToggle();
+
+    try {
+      await dispatch(updateTodo({ id: todo._id, payload })).unwrap();
+      onToggle();
+      reset();
+    } catch (err) {
+      console.error("Failed to update todo:", err);
+    }
   };
 
   return (
