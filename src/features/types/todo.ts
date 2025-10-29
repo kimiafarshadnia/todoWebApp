@@ -4,6 +4,7 @@ export type TodoFormData = {
   start_date: string;
   end_date: string;
   is_completed: boolean;
+  created_at:string;
 };
 
 export type Todo = {
@@ -18,24 +19,24 @@ export type Todo = {
 };
 
 
-export interface Meta {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-}
+// export interface Meta {
+//   total: number;
+//   page: number;
+//   limit: number;
+//   totalPages: number;
+//   hasNextPage: boolean;
+//   hasPrevPage: boolean;
+// }
 
 export interface TodoResponse {
   message: string;
   data: Todo[];
-  meta: Meta;
+  // meta: Meta;
 }
 
 export interface TodoState {
   todos: Todo[];
-  meta: Meta;
+  // meta: Meta;
 }
 
 
@@ -53,5 +54,5 @@ export interface PageParams {
 
 export interface FetchTodosResponse {
   data: Todo[];
-  meta: Meta;
+  // meta: Meta;
 }

@@ -1,32 +1,56 @@
-import type { PageParams, Todo, TodoResponse } from "../features/types/todo";
-import axios from "./axios";
+import type { Todo } from "../features/types/todo";
 
+const STORAGE_KEY = "todos";
 
+function loadTodos(): Todo[] {
+  const data = localStorage.getItem(STORAGE_KEY);
+  return data ? JSON.parse(data) : [];
+}
 
-export const getTodos = async (params?: PageParams): Promise<TodoResponse> => {
-  const response = await axios.get<TodoResponse>("/todos/get", { params });
-  return response.data;
-};
+function saveTodos(todos: Todo[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
 
-export const getTodo = async (id: string): Promise<Todo> => {
-  const response = await axios.get<{ data: Todo }>(`/todos/${id}`);
-  return response.data;
-};
+export async function getTodos(): Promise<{ data: Todo[] }> {
+  const todos = loadTodos();
+  return { data: todos };
+}
 
-export const createTodo = async (payload: Partial<Todo>): Promise<Todo> => {
-  const response = await axios.post<{ data: Todo }>("/todos", payload);
-  return response.data.data;
-};
+export async function getTodo(id: string): Promise<Todo | undefined> {
+  const todos = loadTodos();
+  return todos.find((t) => t._id === id);
+}
 
-export const updateTodo = async (
+export async function createTodo(data: Partial<Todo>): Promise<Todo> {
+  const todos = loadTodos();
+  const newTodo: Todo = {
+    _id: crypto.randomUUID(),
+    title: data.title || "",
+    description: data.description || "",
+    start_date: data.start_date || new Date().toISOString(),
+    end_date: data.end_date || "",
+    is_completed: data.is_completed || false,
+    created_at: new Date().toISOString(),
+  };
+  todos.push(newTodo);
+  saveTodos(todos);
+  return newTodo;
+}
+
+export async function updateTodo(
   id: string,
   payload: Partial<Todo>
-): Promise<Todo> => {
-  const { data } = await axios.put<Todo>(`/todos/${id}`, payload);
-  return data;
-};
+): Promise<Todo> {
+  const todos = loadTodos();
+  const index = todos.findIndex((t) => t._id === id);
+  if (index === -1) throw new Error("Todo not found");
+  todos[index] = { ...todos[index], ...payload };
+  saveTodos(todos);
+  return todos[index];
+}
 
-export const deleteTodo = async (id: string): Promise<{ message: string }> => {
-  const response = await axios.delete<{ message: string }>(`/todos/${id}`);
-  return response.data;
-};
+export async function deleteTodo(id: string): Promise<{ message: string }> {
+  const todos = loadTodos().filter((t) => t._id !== id);
+  saveTodos(todos);
+  return { message: "Deleted successfully" };
+}

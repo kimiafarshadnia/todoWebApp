@@ -15,32 +15,32 @@ import type {
 
 const initialState: TodoState = {
   todos: [],
-  meta: {
-    total: 0,
-    page: 1,
-    limit: 10,
-    totalPages: 1,
-    hasNextPage: false,
-    hasPrevPage: false,
-  },
+  // meta: {
+  //   total: 0,
+  //   page: 1,
+  //   limit: 10,
+  //   totalPages: 1,
+  //   hasNextPage: false,
+  //   hasPrevPage: false,
+  // },
 };
 
 export const fetchTodos = createAsyncThunk<FetchTodosResponse, PageParams>(
   "todos/fetchTodos",
-  async (params) => {
-    const query: PageParams = {};
-    if (params?.title) query.title = params.title;
-    if (params?.description) query.description = params.description;
-    if (params?.is_completed !== undefined)
-      query.is_completed = params.is_completed;
-    if (params?.page) query.page = params.page;
-    if (params?.limit) query.limit = params.limit;
-    if (params?.sort) query.sort = params.sort;
-    if (params?.order) query.order = params.order;
-    if (params?.start_date) query.start_date = params.start_date;
-    if (params?.end_date) query.end_date = params.end_date;
+  async () => {
+    // const query: PageParams = {};
+    // if (params?.title) query.title = params.title;
+    // if (params?.description) query.description = params.description;
+    // if (params?.is_completed !== undefined)
+    //   query.is_completed = params.is_completed;
+    // if (params?.page) query.page = params.page;
+    // if (params?.limit) query.limit = params.limit;
+    // if (params?.sort) query.sort = params.sort;
+    // if (params?.order) query.order = params.order;
+    // if (params?.start_date) query.start_date = params.start_date;
+    // if (params?.end_date) query.end_date = params.end_date;
 
-    const response = await getTodos(query);
+    const response = await getTodos();
     return response as FetchTodosResponse;
   }
 );
@@ -78,7 +78,7 @@ const todoSlice = createSlice({
   extraReducers: (builder) => {
     builder.addCase(fetchTodos.fulfilled, (state, action) => {
       state.todos = action.payload.data;
-      state.meta = action.payload.meta;
+      // state.meta = action.payload.meta;
     });
     builder.addCase(deleteTodo.fulfilled, (state, action) => {
       state.todos = state.todos.filter((todo) => todo._id !== action.payload);
