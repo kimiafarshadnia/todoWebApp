@@ -12,9 +12,12 @@ import type {
   FetchTodosResponse,
   TodoFormData,
 } from "./types/todo";
+import { saveTodosToLocalStorage } from "../hooks";
+
+const todosFromStorage = localStorage.getItem("todos");
 
 const initialState: TodoState = {
-  todos: [],
+  todos: todosFromStorage ? JSON.parse(todosFromStorage) : [],
   // meta: {
   //   total: 0,
   //   page: 1,
@@ -76,20 +79,25 @@ const todoSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    builder.addCase(fetchTodos.fulfilled, (state, action) => {
+    builder
+    .addCase(fetchTodos.fulfilled, (state, action) => {
       state.todos = action.payload.data;
       // state.meta = action.payload.meta;
-    });
-    builder.addCase(deleteTodo.fulfilled, (state, action) => {
+      saveTodosToLocalStorage(state.todos);
+    })
+    .addCase(deleteTodo.fulfilled, (state, action) => {
       state.todos = state.todos.filter((todo) => todo._id !== action.payload);
-    });
-    builder.addCase(updateTodo.fulfilled, (state, action) => {
+      saveTodosToLocalStorage(state.todos);
+    })
+    .addCase(updateTodo.fulfilled, (state, action) => {
       state.todos = state.todos.map((t) =>
         t._id === action.payload._id ? action.payload : t
       );
-    });
-    builder.addCase(addTodoAsync.fulfilled, (state, action) => {
+      saveTodosToLocalStorage(state.todos);
+    })
+    .addCase(addTodoAsync.fulfilled, (state, action) => {
       state.todos.push(action.payload);
+      saveTodosToLocalStorage(state.todos);
     });
   },
 });

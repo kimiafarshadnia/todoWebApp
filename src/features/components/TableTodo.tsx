@@ -16,6 +16,7 @@ import { deleteTodo } from "../TodoSlice";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import type { AppDispatch } from "../../app/store";
+import { toISO } from "../../utils";
 
 type Props = {
   onEdit: (todo: Todo) => void;
@@ -33,6 +34,7 @@ export default function TableTodo({ todos, onEdit }: Props) {
           <TableRow>
             <TableCell align="left">Title</TableCell>
             <TableCell align="left">Description</TableCell>
+            <TableCell align="left">Create At</TableCell>
             <TableCell align="left">Start Date</TableCell>
             <TableCell align="left">End Date</TableCell>
             <TableCell align="left">Completed</TableCell>
@@ -45,6 +47,7 @@ export default function TableTodo({ todos, onEdit }: Props) {
               <TableRow key={todo._id}>
                 <TableCell>{todo.title}</TableCell>
                 <TableCell>{todo.description}</TableCell>
+                <TableCell>{toISO(todo.created_at)}</TableCell>
                 <TableCell>
                   {todo.start_date
                     ? new Date(todo.start_date).toLocaleDateString()

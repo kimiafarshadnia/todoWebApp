@@ -16,9 +16,9 @@ export async function getTodos(): Promise<{ data: Todo[] }> {
   return { data: todos };
 }
 
-export async function getTodo(id: string): Promise<Todo | undefined> {
+export async function getTodo(id: string): Promise<Todo | null> {
   const todos = loadTodos();
-  return todos.find((t) => t._id === id);
+  return todos.find((t) => t._id === id) || null;
 }
 
 export async function createTodo(data: Partial<Todo>): Promise<Todo> {

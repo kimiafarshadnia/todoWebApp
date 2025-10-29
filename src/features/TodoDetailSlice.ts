@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getTodo } from "../api/todoApi";
 import type { Todo } from "./types/todo";
+import type { AxiosError } from "axios";
 
 interface TodoDetailState {
   todo: Todo | null;
@@ -20,8 +21,9 @@ export const fetchTodoById = createAsyncThunk(
     try {
       const todo = await getTodo(id);
       return todo;
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || "Failed to fetch todo");
+    } catch (err) {
+      const error = err as AxiosError<{ message: string }>;
+      return rejectWithValue(error.response?.data?.message || "Failed to fetch todo");
     }
   }
 );
@@ -44,7 +46,7 @@ const todoDetailSlice = createSlice({
       })
       .addCase(fetchTodoById.fulfilled, (state, action) => {
         state.loading = false;
-        state.todo = action.payload;
+        state.todo = action.payload ?? null;
       })
       .addCase(fetchTodoById.rejected, (state, action) => {
         state.loading = false;
